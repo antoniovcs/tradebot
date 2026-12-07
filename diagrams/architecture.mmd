@@ -1,0 +1,346 @@
+%% AI-Powered Multi-Market Automated Trading Platform (SaaS)
+%% All AI outputs are probabilistic; only the Risk Management Engine authorizes order execution.
+flowchart LR
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% A. Client Application Layer
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph CLIENT["A. Client Application Layer"]
+    direction TB
+    WEB["Web Dashboard<br/>React · Next.js · Tailwind CSS<br/>TradingView Lightweight Charts"]
+    AUTH_UI["User Authentication<br/>User Management"]
+    PORT_UI["Portfolio Overview<br/>Trading Configuration<br/>Strategy Configuration"]
+    ANALYTICS_UI["Performance Analytics<br/>AI Insights<br/>API Management"]
+    WEB --- AUTH_UI
+    WEB --- PORT_UI
+    WEB --- ANALYTICS_UI
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% B. API and Application Layer
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph APP["B. API and Application Layer"]
+    direction TB
+    GW["API Gateway<br/>Rate Limiting · Request Routing"]
+    API["FastAPI Backend"]
+    IAM["Authentication & Authorization<br/>RBAC · Tenant Context"]
+    CONFIG["User Configuration Service"]
+    SUBS["Subscription Management<br/>Usage Tracking"]
+    WS["WebSocket Gateway"]
+    NOTIFY["Notification Service"]
+    GW --> API
+    API --> IAM
+    API --> CONFIG
+    API --> SUBS
+    API --> WS
+    API --> NOTIFY
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% C. Market Data Infrastructure
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph DATA["C. Market Data Infrastructure"]
+    direction TB
+    EXT["External Exchanges & Brokers<br/>Crypto · Stocks · Forex<br/>Futures (future expansion)"]
+    MD_CONN["Market Data Connectors<br/>Exchange APIs · Broker APIs"]
+    LIVE["Real-Time Ingestion<br/>WebSocket Market Streams"]
+    HIST["Historical Ingestion<br/>REST / Batch Backfill"]
+    RAW["Market Records<br/>OHLCV · Order Book · Volume<br/>Bid/Ask Spread"]
+    NORMALIZE["Market Normalization Engine<br/>Common Instrument & Event Schema"]
+    VALIDATE["Data Validation<br/>Completeness · Ordering · Sanity Checks"]
+    LIVE_STORE["Real-Time Market Store"]
+    HIST_STORE["Historical Market Data Store"]
+    EXT --> MD_CONN
+    MD_CONN --> LIVE
+    MD_CONN --> HIST
+    LIVE --> RAW
+    HIST --> RAW
+    RAW --> NORMALIZE --> VALIDATE
+    VALIDATE --> LIVE_STORE
+    VALIDATE --> HIST_STORE
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% D. Feature Engineering Layer
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph FEATURES["D. Feature Engineering Layer"]
+    direction TB
+    FE["Feature Engineering Pipeline"]
+    TECH["Technical Indicators"]
+    VOL["Volatility Features"]
+    VOLUME["Volume Features"]
+    PRICE["Price Action Features"]
+    MICRO["Market Microstructure Features"]
+    STAT["Statistical Features"]
+    CROSS["Cross-Asset Features"]
+    FSTORE["Feature Store<br/>Versioned · Time-Aligned · Tenant-Aware"]
+    FE --> TECH & VOL & VOLUME & PRICE & MICRO & STAT & CROSS
+    TECH & VOL & VOLUME & PRICE & MICRO & STAT & CROSS --> FSTORE
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% E. AI Intelligence Layer
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph AI["E. AI Intelligence Layer — Probabilistic Outputs"]
+    direction TB
+    REGIME["Market Regime Detection<br/>Hidden Markov Models<br/>Volatility Classification<br/>Bullish / Bearish / Sideways"]
+    MODELS["Predictive Models<br/>XGBoost · LightGBM · Random Forest<br/>LSTM / GRU (future expansion)"]
+    ENSEMBLE["AI Ensemble Engine<br/>Market-Specific Model Selection<br/>Model Weighting · Prediction Aggregation<br/>Uncertainty Estimation"]
+    EVAL["Model Evaluation<br/>Probability Calibration<br/>Model Validation · Confidence Estimation<br/>Prediction Monitoring"]
+    PRED["Probabilistic Predictions<br/>Expected Return · Direction Probabilities<br/>Confidence · Uncertainty · Horizon"]
+    TRAIN["Model Training Pipeline<br/>Historical Training Data · Retraining Pipeline"]
+    REGISTRY["Model Registry<br/>Model Versioning · Approved Artifacts"]
+    DEPLOY["Model Deployment<br/>Model Monitoring"]
+    REGIME --> MODELS --> ENSEMBLE --> EVAL --> PRED
+    TRAIN --> REGISTRY --> DEPLOY --> MODELS
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% F. Trading Strategy Engine
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph STRATEGY["F. Trading Strategy Engine"]
+    direction TB
+    SCORING["Opportunity Scoring<br/>Expected Return Estimation<br/>Transaction Cost Estimation"]
+    SELECT["Strategy Selection"]
+    CONDITIONS["Entry & Exit Conditions<br/>Stop Loss · Take Profit Calculation"]
+    DECISION["Buy / Sell / Hold / No Trade"]
+    PROPOSAL["Trade Proposal<br/>Instrument · Side · Size Intent<br/>Limits · Rationale · Prediction Reference"]
+    SCORING --> SELECT --> CONDITIONS --> DECISION --> PROPOSAL
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% G. Risk Management Layer — independent final authority
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph RISK["G. Risk Management Layer — Final Order Authority"]
+    direction TB
+    RISK_ENGINE["Independent Risk Management Engine"]
+    POSITION_SIZE["Position Sizing<br/>Maximum Capital Exposure<br/>Leverage Restrictions"]
+    PORT_RISK["Portfolio Risk Assessment<br/>Maximum Drawdown Control<br/>Daily Loss Limits"]
+    VALIDATE_SL["Stop Loss Validation<br/>Liquidity Validation<br/>Correlation Risk Analysis"]
+    KILL["Emergency Kill Switch"]
+    GATE{"Risk Approval?"}
+    APPROVED["Approved Order"]
+    REJECTED["Reject Order<br/>Log Decision"]
+    RISK_ENGINE --> POSITION_SIZE
+    RISK_ENGINE --> PORT_RISK
+    RISK_ENGINE --> VALIDATE_SL
+    KILL --> GATE
+    POSITION_SIZE & PORT_RISK & VALIDATE_SL --> GATE
+    GATE -->|Approved| APPROVED
+    GATE -->|Rejected| REJECTED
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% Prop Account Rules — Evaluation and Funded Programs
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph PROP_RULES["Prop Account Rules — Provider and Stage Specific"]
+    direction TB
+    FIRM_PROFILE["Firm Rule Profile<br/>Versioned · Effective Dates · Source Reference"]
+    ACCOUNT_STAGE["Account Stage Resolver<br/>Evaluation · Funded · Payout Review"]
+    RULE_ENGINE["Prop Account Rule Engine<br/>No Universal Thresholds"]
+    EVAL_RULES["Evaluation Profile<br/>Profit Target · Loss Limits<br/>Minimum Days / Consistency (if required)"]
+    FUNDED_RULES["Funded Profile<br/>Drawdown · Scaling / Position Limits<br/>Payout Eligibility (if applicable)"]
+    COMMON_RULES["Program Restrictions<br/>Instruments · Leverage · Trading Hours<br/>News / Overnight · Automation Policy"]
+    PRETRADE["Pre-Trade Rule Check<br/>Order and Account State"]
+    LIVE_CHECK["Real-Time Rule Monitoring<br/>Equity · Open P&L · Activity"]
+    PROP_GATE{"Within Active Rule Profile?"}
+    PROP_PASS["Prop Rules Passed<br/>Continue to Risk Review"]
+    PROP_BLOCK["Block / Halt per Firm Policy<br/>Alert · Audit · Review"]
+    FIRM_PROFILE --> ACCOUNT_STAGE --> RULE_ENGINE
+    ACCOUNT_STAGE --> EVAL_RULES
+    ACCOUNT_STAGE --> FUNDED_RULES
+    EVAL_RULES & FUNDED_RULES & COMMON_RULES --> RULE_ENGINE
+    RULE_ENGINE --> PRETRADE
+    RULE_ENGINE --> LIVE_CHECK
+    PRETRADE --> PROP_GATE
+    LIVE_CHECK --> PROP_GATE
+    PROP_GATE -->|Pass| PROP_PASS
+    PROP_GATE -->|Breach / Not Allowed| PROP_BLOCK
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% H. Portfolio Management Layer
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph PORTFOLIO["H. Portfolio Management Layer"]
+    direction TB
+    PM["Portfolio Manager"]
+    ALLOC["Portfolio Allocation<br/>Available Capital · Capital Rebalancing"]
+    POSITIONS["Open Positions · Asset Exposure"]
+    DIVERSIFY["Correlation-Based Diversification"]
+    PERFORMANCE["Portfolio Performance"]
+    PM --> ALLOC
+    PM --> POSITIONS
+    PM --> DIVERSIFY
+    PM --> PERFORMANCE
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% I. Broker and Exchange Integration Layer
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph ADAPTERS["I. Broker & Exchange Integration — Unified Adapter Architecture"]
+    direction TB
+    UTI["Unified Trading Interface"]
+    BASE["Base Broker Adapter<br/>Get Account Balance · Get Market Data<br/>Get Open Positions · Create Order · Cancel Order<br/>Get Order Status · Retrieve Executions"]
+    CRYPTO["Cryptocurrency Adapter<br/>Binance · Kraken · CCXT connectivity"]
+    STOCKS["Stock Broker Adapter<br/>Interactive Brokers"]
+    FOREX["Forex Broker Adapter<br/>OANDA"]
+    FUTURES["Futures Adapter<br/>Future expansion"]
+    UTI --> BASE
+    BASE --> CRYPTO
+    BASE --> STOCKS
+    BASE --> FOREX
+    BASE --> FUTURES
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% J. Execution Engine
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph EXEC["J. Execution Engine — Risk-Approved Orders Only"]
+    direction TB
+    ORDER_VALID["Order Validation<br/>Duplicate Order Protection"]
+    ROUTER["Order Routing"]
+    OMS["Order Management<br/>Retry Logic"]
+    FILL["Execution Monitoring<br/>Partial Fill Handling"]
+    QUALITY["Slippage Monitoring<br/>Commission Calculation"]
+    RECON["Position Reconciliation"]
+    ORDER_VALID --> ROUTER --> OMS --> FILL --> QUALITY --> RECON
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% K. Persistence and Infrastructure Layer
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph STORAGE["K. Persistence & Infrastructure Layer"]
+    direction TB
+    PG["PostgreSQL<br/>User Database · Trading Transaction Database<br/>Tenant Metadata · Audit Records"]
+    TS["TimescaleDB<br/>Historical Market Data · Time-Series Features"]
+    REDIS["Redis<br/>Cache · Sessions · Queues · Real-Time State"]
+    OBJECT["Object Storage<br/>Model Storage · Training Artifacts"]
+    LOGS["Application Logs"]
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% L. Monitoring and Observability Layer
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph OBS["L. Monitoring & Observability Layer"]
+    direction TB
+    HEALTH["System Health Monitoring<br/>API Availability · Error Tracking"]
+    TRADING_MON["Trading Performance Monitoring<br/>Execution Latency"]
+    MODEL_MON["AI Model Performance Monitoring"]
+    AUDIT["Audit Logs"]
+    PROM["Prometheus"]
+    GRAF["Grafana"]
+    SENTRY["Sentry"]
+    CHAT["Telegram / Discord Notifications"]
+    HEALTH --> PROM --> GRAF
+    TRADING_MON --> PROM
+    MODEL_MON --> PROM
+    HEALTH --> SENTRY
+    HEALTH --> CHAT
+    AUDIT --> PG
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% M. SaaS and Security Layer
+  %% ───────────────────────────────────────────────────────────────────────────
+  subgraph SAAS["M. SaaS & Security Layer — Cross-Cutting Controls"]
+    direction TB
+    TENANT["Multi-Tenant Architecture<br/>User Data Isolation"]
+    KEYS["API Key Encryption<br/>Secrets Management"]
+    RBAC["Role-Based Access Control"]
+    USAGE["Subscription Management<br/>Usage Tracking"]
+    TRAIL["Audit Trail"]
+    EDGE["Rate Limiting · IP Restrictions"]
+    BROKER_SEC["Secure Broker Connections<br/>Trading Permissions Only<br/>Withdrawal Permissions Prohibited"]
+    TENANT --- KEYS --- RBAC --- USAGE --- TRAIL --- EDGE --- BROKER_SEC
+  end
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% User and application flows
+  %% ───────────────────────────────────────────────────────────────────────────
+  WEB -->|HTTPS| GW
+  WS -->|Live portfolio, order & alert updates| WEB
+  CONFIG --> PG
+  SUBS --> PG
+  API --> REDIS
+
+  %% Critical market data flow: batch history and live stream remain distinct.
+  LIVE_STORE --> FE
+  HIST_STORE --> FE
+  FSTORE --> REGIME
+  FSTORE --> MODELS
+  HIST_STORE -->|Training samples| TRAIN
+
+  %% Critical AI prediction flow.
+  PRED --> SCORING
+  FSTORE --> SCORING
+
+  %% Critical decision flow. Every proposal passes through portfolio and risk.
+  PROPOSAL --> PM
+  CONFIG -->|Selected provider and account stage| FIRM_PROFILE
+  PM -->|Portfolio proposal and account context| PRETRADE
+  PM -->|Portfolio exposure and allocation context| RISK_ENGINE
+  PROP_PASS -->|Order proposal| RISK_ENGINE
+  PROP_BLOCK --> PG
+  PROP_BLOCK --> AUDIT
+  POSITIONS --> PORT_RISK
+  ALLOC --> POSITION_SIZE
+  APPROVED --> ORDER_VALID
+  REJECTED --> PG
+
+  %% Approved execution flow to a unified market adapter.
+  RECON -->|Position and fill updates| PM
+  OMS -->|Order lifecycle events| RECON
+  EXEC -->|Create / cancel / status requests| UTI
+  UTI -->|Broker / exchange API calls| EXT
+  EXT -->|Acknowledgements, fills, balances| UTI
+  UTI -->|Normalized execution events| RECON
+
+  %% Data persistence and operational telemetry.
+  LIVE_STORE --> TS
+  HIST_STORE --> TS
+  FSTORE --> TS
+  OMS --> PG
+  RECON --> PG
+  REGISTRY --> OBJECT
+  DEPLOY --> OBJECT
+  API --> LOGS
+  EXEC --> LOGS
+  AI --> MODEL_MON
+  EXEC --> TRADING_MON
+  API --> HEALTH
+  LOGS --> HEALTH
+  REJECTED --> AUDIT
+  APPROVED --> AUDIT
+
+  %% Cross-cutting SaaS security enforcement.
+  SAAS -. "applies across services" .-> APP
+  SAAS -. "tenant-scoped data access" .-> STORAGE
+  SAAS -. "encrypted, restricted credentials" .-> ADAPTERS
+  SAAS -. "tenant and role context" .-> RISK
+
+  %% ───────────────────────────────────────────────────────────────────────────
+  %% Visual styling
+  %% ───────────────────────────────────────────────────────────────────────────
+  classDef client fill:#e8f1ff,stroke:#3366aa,color:#102a43
+  classDef app fill:#e8f5e9,stroke:#388e3c,color:#173b1a
+  classDef data fill:#e0f7fa,stroke:#00838f,color:#12383c
+  classDef ai fill:#f3e5f5,stroke:#8e24aa,color:#351340
+  classDef strategy fill:#fff3e0,stroke:#ef6c00,color:#4a2700
+  classDef risk fill:#ffebee,stroke:#c62828,color:#4a1111
+  classDef execution fill:#fff8e1,stroke:#f9a825,color:#473400
+  classDef infra fill:#eceff1,stroke:#546e7a,color:#263238
+  classDef security fill:#fce4ec,stroke:#ad1457,color:#4a0b25
+  classDef decision fill:#fffde7,stroke:#827717,color:#333000
+  class WEB,AUTH_UI,PORT_UI,ANALYTICS_UI client
+  class GW,API,IAM,CONFIG,SUBS,WS,NOTIFY app
+  class EXT,MD_CONN,LIVE,HIST,RAW,NORMALIZE,VALIDATE,LIVE_STORE,HIST_STORE,FE,TECH,VOL,VOLUME,PRICE,MICRO,STAT,CROSS,FSTORE data
+  class REGIME,MODELS,ENSEMBLE,EVAL,PRED,TRAIN,REGISTRY,DEPLOY ai
+  class SCORING,SELECT,CONDITIONS,DECISION,PROPOSAL strategy
+  class RISK_ENGINE,POSITION_SIZE,PORT_RISK,VALIDATE_SL,KILL,APPROVED,REJECTED risk
+  class GATE decision
+  class PM,ALLOC,POSITIONS,DIVERSIFY,PERFORMANCE,UTI,BASE,CRYPTO,STOCKS,FOREX,FUTURES,ORDER_VALID,ROUTER,OMS,FILL,QUALITY,RECON execution
+  class PG,TS,REDIS,OBJECT,LOGS,HEALTH,TRADING_MON,MODEL_MON,AUDIT,PROM,GRAF,SENTRY,CHAT infra
+  class TENANT,KEYS,RBAC,USAGE,TRAIL,EDGE,BROKER_SEC security
+
+
+

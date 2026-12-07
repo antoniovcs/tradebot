@@ -1,0 +1,55 @@
+%% Use Case Diagram — Evaluation and Funded Trading Accounts
+%% Provider rules are configurable by program and stage; there are no assumed universal thresholds.
+flowchart LR
+  TRADER["Trader"]
+  OPERATOR["SaaS Operator"]
+  FIRM["Prop Firm Rule Provider"]
+  BROKER["Exchange / Broker API"]
+
+  subgraph PLATFORM["AI Multi-Market Trading Platform"]
+    direction LR
+    UC_PROGRAM(["Select Evaluation or Funded Program"])
+    UC_CONNECT(["Connect Trading Account"])
+    UC_CONFIG(["Configure Strategy and Automation"])
+    UC_PROFILE(["Review Active Rule Profile"])
+    UC_EVAL(["Trade Evaluation Account"])
+    UC_OBJECTIVES(["Track Evaluation Objectives"])
+    UC_FUNDED(["Trade Funded Account"])
+    UC_PAYOUT(["Review Payout Eligibility"])
+    UC_AI(["View Probabilistic AI Insights"])
+    UC_RISK(["Apply Provider Rules and Risk Controls"])
+    UC_EXEC(["Execute Approved Orders"])
+    UC_MONITOR(["Monitor Rule Proximity and Breaches"])
+    UC_AUDIT(["Review Alerts and Audit History"])
+
+    UC_EVAL -->|includes| UC_OBJECTIVES
+    UC_EVAL -->|includes| UC_RISK
+    UC_FUNDED -->|includes| UC_RISK
+    UC_FUNDED -->|includes| UC_PAYOUT
+    UC_RISK -->|approval required| UC_EXEC
+    UC_EVAL -->|stage transition after firm criteria| UC_FUNDED
+  end
+
+  TRADER --- UC_PROGRAM
+  TRADER --- UC_CONNECT
+  TRADER --- UC_CONFIG
+  TRADER --- UC_PROFILE
+  TRADER --- UC_EVAL
+  TRADER --- UC_FUNDED
+  TRADER --- UC_AI
+  TRADER --- UC_PAYOUT
+  TRADER --- UC_MONITOR
+  OPERATOR --- UC_AUDIT
+  OPERATOR --- UC_MONITOR
+  FIRM --- UC_PROFILE
+  FIRM --- UC_OBJECTIVES
+  FIRM --- UC_PAYOUT
+  BROKER --- UC_CONNECT
+  BROKER --- UC_EXEC
+
+  classDef actor fill:#F2F4F7,stroke:#8A94A6,color:#1B1F24
+  classDef usercase fill:#EEF4FF,stroke:#9DB8F2,color:#1B1F24
+  class TRADER,OPERATOR,FIRM,BROKER actor
+  class UC_PROGRAM,UC_CONNECT,UC_CONFIG,UC_PROFILE,UC_EVAL,UC_OBJECTIVES,UC_FUNDED,UC_PAYOUT,UC_AI,UC_RISK,UC_EXEC,UC_MONITOR,UC_AUDIT usercase
+
+

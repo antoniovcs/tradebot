@@ -1,0 +1,66 @@
+%% Prop Account Rules — Evaluation and Funded Stages
+%% Example rule categories only. The active firm, product, and account-stage profile is authoritative.
+flowchart LR
+  subgraph GOVERNANCE["Provider Rule Governance"]
+    direction TB
+    FIRM["Prop Firm Publishes Program Terms"]
+    PROFILE["Versioned Rule Profile<br/>Firm · Program · Account · Stage<br/>Effective Date · Source Reference"]
+    REVIEW["Validate Profile and Activation"]
+    FIRM --> PROFILE --> REVIEW
+  end
+
+  ACCOUNT["Linked Trading Account"] --> STAGE{"Account Stage"}
+  REVIEW --> STAGE
+
+  subgraph EVALUATION["Evaluation Stage — Firm Configured"]
+    direction TB
+    E_TARGET["Profit Target"]
+    E_DRAWDOWN["Daily and Overall Loss Limits"]
+    E_DAYS["Minimum Trading Days<br/>Consistency or Time Limit (if required)"]
+    E_OTHER["Instrument, Leverage and Schedule Restrictions"]
+  end
+
+  subgraph FUNDED["Funded Stage — Firm Configured"]
+    direction TB
+    F_DRAWDOWN["Daily / Overall Drawdown<br/>Static or Trailing if specified"]
+    F_SIZE["Scaling and Position Limits"]
+    F_CONSISTENCY["Consistency Requirements (if applicable)"]
+    F_PAYOUT["Payout Eligibility<br/>Thresholds · Days · Split (if applicable)"]
+    F_OTHER["Instrument, Leverage and Schedule Restrictions"]
+  end
+
+  STAGE -->|Evaluation| E_TARGET
+  STAGE -->|Funded| F_DRAWDOWN
+
+  subgraph ENFORCEMENT["Rule Enforcement — Fail Closed"]
+    direction TB
+    EVENTS["Order Requests and Account Events<br/>Equity · Open P&L · Positions · Activity"]
+    RULE_CHECK["Prop Account Rule Engine<br/>Pre-Trade and Real-Time Checks"]
+    ALLOW{"Within Active Firm Rules?"}
+    PROP_OK["Pass Prop Rule Check"]
+    REJECT["Reject Order / Halt Account<br/>Apply Firm Policy"]
+    ALERT["Notify Trader and Operator<br/>Write Audit Event"]
+    RISK["Independent Portfolio Risk Engine<br/>Final Order Approval"]
+    EXEC["Execution Engine"]
+    EVENTS --> RULE_CHECK
+    RULE_CHECK --> ALLOW
+    ALLOW -->|Yes| PROP_OK --> RISK --> EXEC
+    ALLOW -->|No / Breach| REJECT --> ALERT
+  end
+
+  PROFILE --> RULE_CHECK
+  E_TARGET & E_DRAWDOWN & E_DAYS & E_OTHER --> RULE_CHECK
+  F_DRAWDOWN & F_SIZE & F_CONSISTENCY & F_PAYOUT & F_OTHER --> RULE_CHECK
+
+  classDef external fill:#F2F4F7,stroke:#8A94A6,color:#1B1F24
+  classDef data fill:#F3EEFF,stroke:#B9A6F0,color:#1B1F24
+  classDef decision fill:#FFF6E0,stroke:#E8C36A,color:#1B1F24
+  classDef error fill:#FDECEC,stroke:#EBA3A3,color:#1B1F24
+  classDef success fill:#E7F6EC,stroke:#8BCB9F,color:#1B1F24
+  class FIRM,ACCOUNT external
+  class PROFILE,REVIEW,E_TARGET,E_DRAWDOWN,E_DAYS,E_OTHER,F_DRAWDOWN,F_SIZE,F_CONSISTENCY,F_PAYOUT,F_OTHER,EVENTS,RULE_CHECK data
+  class STAGE,ALLOW decision
+  class PROP_OK success
+  class REJECT,ALERT error
+
+
